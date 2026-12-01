@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require(process.env.PW || 'playwright');
-const URL = 'http://localhost:8768/'; mkdirSync('qa-shots', { recursive: true });
+const URL = process.env.URL || 'http://localhost:8768/'; mkdirSync('qa-shots', { recursive: true });
 const errors = []; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
 const b = await chromium.launch();
 
