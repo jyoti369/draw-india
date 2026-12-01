@@ -161,7 +161,7 @@ let best = store.get('drawindia_best') || 0, pts = [], drawing = false, last = n
 const vs = parseFloat(new URLSearchParams(location.search).get('vs'));
 if (Number.isFinite(vs) && vs >= 0 && vs <= 100) { const c = $('#challenge'); c.hidden = false; c.textContent = `Your friend drew India with ${vs}% accuracy. Beat that.`; }
 // Shared drawings counter (free Abacus API). Only real visitors on the live site count: local tests and automated browsers don't.
-const COUNTER = 'https://abacus.jasoncameron.dev/OP/jyoti369-draw-india/drawings', COUNT_MIN = 200;
+const COUNTER = 'https://abacus.jasoncameron.dev/OP/jyoti369-draw-india/drawings', COUNT_MIN = 1;
 const COUNTS = /github\.io$/.test(location.hostname) && !navigator.webdriver;
 function showCount(n) { const el = $('#count'); if (!(n >= COUNT_MIN)) { el.hidden = true; return; } el.hidden = false; el.textContent = `🇮🇳 ${n.toLocaleString('en-IN')} drawn`; }
 function counter(op) {

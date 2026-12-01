@@ -28,7 +28,7 @@ async function run(opts, tag) {
   await p.goto(URL + '?vs=58.2'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
   ok((await p.textContent('#challenge')).includes('58.2'), tag + ': challenge banner');
   ok(await p.isHidden('#count'), tag + ': counter hidden at start / for bots');
-  ok(await p.evaluate(() => { showCount(150); const h = document.querySelector('#count').hidden; showCount(8214); const t = document.querySelector('#count').textContent; showCount(0); return h && t.includes('8,214'); }), tag + ': counter hides below 200, formats 8,214');
+  ok(await p.evaluate(() => { showCount(0); const h = document.querySelector('#count').hidden; showCount(3); const h3 = !document.querySelector('#count').hidden; showCount(8214); const t = document.querySelector('#count').textContent; showCount(0); return h && h3 && t.includes('8,214'); }), tag + ': counter shows from 1, formats 8,214');
   await p.screenshot({ path: `qa-shots/${tag}-1-start.png` });
   const box = await (await p.$('#cv')).boundingBox();
   await stroke(p, box, await outline(p, box.width, box.height, 6, 8, 1e9));
