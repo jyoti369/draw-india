@@ -24,14 +24,19 @@ async function stroke(p, _box, P) {
 async function run(opts, tag) {
   const ctx = await b.newContext(opts); const p = await ctx.newPage();
   p.on('console', m => m.type() === 'error' && errors.push(tag + ': ' + m.text())); p.on('pageerror', e => errors.push(tag + ': ' + e.message));
+  p.on('request', r => { if (r.url().includes('abacus')) errors.push(tag + ': bot hit the counter ' + r.url()); });
   await p.goto(URL + '?vs=58.2'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
   ok((await p.textContent('#challenge')).includes('58.2'), tag + ': challenge banner');
+  ok(await p.isHidden('#count'), tag + ': counter hidden at start / for bots');
+  ok(await p.evaluate(() => { showCount(150); const h = document.querySelector('#count').hidden; showCount(8214); const t = document.querySelector('#count').textContent; showCount(0); return h && t.includes('8,214'); }), tag + ': counter hides below 200, formats 8,214');
   await p.screenshot({ path: `qa-shots/${tag}-1-start.png` });
   const box = await (await p.$('#cv')).boundingBox();
   await stroke(p, box, await outline(p, box.width, box.height, 6, 8, 1e9));
   const s1 = parseFloat(await p.textContent('#live'));
   ok(await p.isVisible('#result') && s1 > 70, `${tag}: hand-ish India scores high (${s1}%)`);
   await p.screenshot({ path: `qa-shots/${tag}-2-india.png`, fullPage: true });
+  const fit = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { scroll: document.documentElement.scrollHeight - innerHeight, h1: r('h1').top, row: r('.row').bottom, vh: innerHeight, board: r('#cv').height, right: Math.max(r('#img').right, r('#jokes').right, r('#cv').right), vw: innerWidth }; });
+  ok(fit.scroll <= 1 && fit.h1 >= 0 && fit.row <= fit.vh && fit.board > 200 && fit.right <= fit.vw, `${tag}: one screen, nothing cut (${JSON.stringify(fit)})`);
   await p.click('#again'); await p.waitForTimeout(200);
   const c = Array.from({ length: 50 }, (_, k) => [box.width / 2 + box.width * .35 * Math.cos(k / 50 * 6.283), box.height / 2 + box.height * .35 * Math.sin(k / 50 * 6.283)]);
   await stroke(p, box, c);
@@ -49,6 +54,8 @@ async function run(opts, tag) {
 }
 await run({ ...devices['Pixel 7'] }, 'mobile');
 await run({ viewport: { width: 1280, height: 900 } }, 'desktop');
+await run({ ...devices['iPhone SE'] }, 'iphone-se');
+await run({ viewport: { width: 1280, height: 680 } }, 'laptop-short');
 
 // a drawing without the Northeast, then the share card
 {
